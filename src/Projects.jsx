@@ -1,281 +1,244 @@
 import { useState } from 'react';
-import { FaGithub, FaExternalLinkAlt, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
-import { motion } from 'framer-motion';
-import SmartFreelanceHub from './assets/Uploads/Smart Freelance Hub.jpeg';
-import SmartFreelanceHub2 from './assets/Uploads/Smart Freelance Hub2.PNG';
-import SmartFreelanceHub3 from './assets/Uploads/Smart Freelance Hub3.PNG';
-import AdleadVid from './assets/Uploads/Adlead Vid.mp4';
-import WSneakersVid from './assets/Uploads/WSneakers.mp4';
-import Cricket from './assets/Uploads/Cricket.PNG';
-import CricketGameplay from './assets/Uploads/Cricket Gameplay.PNG';
-import Chess from './assets/Uploads/Chess.PNG';
-import Chess1 from './assets/Uploads/Chess1.PNG';
-import CreditCard from './assets/Uploads/Credit Card.jpeg';
-import CSE465 from './assets/Uploads/CSE465.png';
-import CSE465_1 from './assets/Uploads/CSE465 1.png';
-import CSE465_2 from './assets/Uploads/CSE465 2.png';
-import SurviveTheHorde1 from './assets/Uploads/Survive The Horde 1.png';
-import SurviveTheHorde2 from './assets/Uploads/Survive The Horde 2.png';
-import SurviveTheHorde3 from './assets/Uploads/Survive The Horde 3.png';
-import SurviveTheHorde4 from './assets/Uploads/Survive The Horde 4.png';
-import SurviveTheHorde5 from './assets/Uploads/Survive The Horde 5.png';
+import { motion, useReducedMotion } from 'framer-motion';
+import { FaArrowRight, FaExternalLinkAlt, FaGithub } from 'react-icons/fa';
+import { PROJECT_CATEGORIES, PROJECTS } from './data/projects';
+import OmniDrivePreview from './components/OmniDrivePreview';
 
-const projects = {
-  webApps: [
-    {
-      title: 'Smart Freelance Hub',
-      description: 'A full-stack online store with AI powered recommendation system and payment integration',
-      tech: ['React', 'Express JS', 'MongoDB', 'Flask'],
-      github: 'https://github.com/yourusername/ecommerce',
-      live: 'https://your-ecommerce-demo.com',
-      media: [
-        { src: SmartFreelanceHub, type: 'image' },
-        { src: SmartFreelanceHub2, type: 'image' },
-        { src: SmartFreelanceHub3, type: 'image' },
-      ],
-    },
-    {
-      title: 'Adlead',
-      description: 'Static Website for an Online Store Company with hosting',
-      tech: ['React'],
-      github: '',
-      live: 'https://adlead.site/',
-      media: [{ src: AdleadVid, type: 'video' }],
-    },
-    {
-      title: 'WSneakers',
-      description: 'Full website with raw php, html and css',
-      tech: ['PHP', 'phpMyAdmin', 'html', 'css'],
-      github: '',
-      live: '',
-      media: [{ src: WSneakersVid, type: 'video' }],
-    },
-  ],
-  softwareApps: [],
-  videoGames: [
-    {
-      title: 'Cricket Game',
-      description: 'Indie Mobile Cricket Game published in playstore',
-      tech: ['Unity', 'C#'],
-      github: '',
-      live: 'https://play.google.com/store/apps/details?id=com.BelfordBlaze.SuperCricketBatsBlades',
-      media: [
-        { src: Cricket, type: 'image' },
-        { src: CricketGameplay, type: 'image' },
-      ],
-    },
-    {
-      title: 'Chess Game',
-      description: 'A self made Chess Game in Java without using any third party engine',
-      tech: ['Java'],
-      github: '',
-      live: '',
-      media: [
-        { src: Chess, type: 'image' },
-        { src: Chess1, type: 'image' },
-      ],
-    },
-    {
-      title: 'Survive The Horde',
-      description: 'Mobile Survival Game published in playstore',
-      tech: ['Unity', 'C#'],
-      github: '',
-      live: 'https://play.google.com/store/apps/details?id=com.BelfordBlaze.SurviveTheHorde',
-      media: [
-        { src: SurviveTheHorde1, type: 'image' },
-        { src: SurviveTheHorde2, type: 'image' },
-        { src: SurviveTheHorde3, type: 'image' },
-        { src: SurviveTheHorde4, type: 'image' },
-        { src: SurviveTheHorde5, type: 'image' },
-      ],
-    },
-  ],
-  aiProjects: [
-    {
-      title: 'Credit Card Fraud Detection',
-      description: 'Supervised Machine learning problem where algorithms like decision tree, random forest are used',
-      tech: ['Python', 'TensorFlow', 'MatplotLib', 'Pandas', 'Scikit-learn'],
-      github: 'https://github.com/Crysis-Pixel/CSE445-Credit-Card-Fraud-Detection',
-      live: '',
-      media: [{ src: CreditCard, type: 'image' }],
-    },
-    {
-      title: 'Classifying Dim Small-Scale Targets in Low-Visibility Imagery Using Convolutional Neural Networks',
-      description:
-        'Several existing CNN architectures are applied and ResNeXt50 among them achieved the highest accuracy of 99.96%. Additionally, we developed a custom lightweight CNN model tailored for this task, which attained a strong accuracy of 99.25% with significant lower number of parameters.',
-      tech: ['Python', 'PyTorch', 'CNN', 'MatplotLib', 'Pandas', 'Scikit-learn'],
-      github: '',
-      live: '',
-      media: [
-        { src: CSE465, type: 'image' },
-        { src: CSE465_1, type: 'image' },
-        { src: CSE465_2, type: 'image' },
-      ],
-    },
-  ],
-};
+function Projects({ onSelectProject }) {
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const prefersReducedMotion = useReducedMotion();
 
-function Projects({ activeSection }) {
-  const [carouselIndices, setCarouselIndices] = useState({});
-
-  const sections = [
-    { id: 'all', name: 'All Projects' },
-    { id: 'webApps', name: 'Web Apps' },
-    { id: 'softwareApps', name: 'Software' },
-    { id: 'videoGames', name: 'Games' },
-    { id: 'aiProjects', name: 'AI Projects' },
-  ];
-
-  const getFilteredProjects = () => {
-    const validSections = ['all', 'webApps', 'softwareApps', 'videoGames', 'aiProjects'];
-    const effectiveSection = validSections.includes(activeSection) ? activeSection : 'all';
-    if (effectiveSection === 'all') {
-      return [
-        ...projects.webApps,
-        ...projects.softwareApps,
-        ...projects.videoGames,
-        ...projects.aiProjects,
-      ];
-    }
-    return projects[effectiveSection] || [];
-  };
-
-  const handlePrev = (projectIndex) => {
-    setCarouselIndices((prev) => {
-      const currentIndex = prev[projectIndex] || 0;
-      const mediaLength = getFilteredProjects()[projectIndex].media.length;
-      return {
-        ...prev,
-        [projectIndex]: (currentIndex - 1 + mediaLength) % mediaLength,
-      };
-    });
-  };
-
-  const handleNext = (projectIndex) => {
-    setCarouselIndices((prev) => {
-      const currentIndex = prev[projectIndex] || 0;
-      const mediaLength = getFilteredProjects()[projectIndex].media.length;
-      return {
-        ...prev,
-        [projectIndex]: (currentIndex + 1) % mediaLength,
-      };
-    });
-  };
-
-  const renderMedia = (media, projectIndex) => {
-    const currentIndex = carouselIndices[projectIndex] || 0;
-    const { src, type } = media[currentIndex];
-    return (
-      <div className="relative w-full h-48">
-        {type === 'video' ? (
-          <video
-            src={src}
-            className="w-full h-48 object-cover rounded-t-lg"
-            controls
-            muted
-            autoPlay
-            loop
-          />
-        ) : (
-          <img
-            src={src}
-            alt="Project media"
-            className="w-full h-48 object-cover rounded-t-lg"
-          />
-        )}
-        {media.length > 1 && (
-          <>
-            {currentIndex > 0 && (
-              <button
-                onClick={() => handlePrev(projectIndex)}
-                className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-gray-900 bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75"
-              >
-                <FaChevronLeft />
-              </button>
-            )}
-            {currentIndex < media.length - 1 && (
-              <button
-                onClick={() => handleNext(projectIndex)}
-                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-gray-900 bg-opacity-50 text-white p-2 rounded-full hover:bg-opacity-75"
-              >
-                <FaChevronRight />
-              </button>
-            )}
-          </>
-        )}
-      </div>
-    );
-  };
+  const filteredProjects =
+    selectedCategory === 'all'
+      ? PROJECTS
+      : PROJECTS.filter((p) => p.category === selectedCategory);
 
   return (
-    <motion.div
-      className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: false }}
-      transition={{ duration: 0.8 }}
+    <section
+      id="projects"
+      aria-labelledby="projects-heading"
+      className="py-24 sm:py-32 px-4 sm:px-6 lg:px-8"
+      style={{
+        backgroundColor: 'var(--bg-secondary)',
+        borderTop: '1px solid var(--separator)',
+      }}
     >
-      <motion.h3
-        className="text-3xl font-bold text-white mb-8 text-center"
-        initial={{ y: 20, opacity: 0 }}
-        whileInView={{ y: 0, opacity: 1 }}
-        viewport={{ once: false }}
-        transition={{ duration: 0.6 }}
-      >
-        {sections.find((s) => s.id === (activeSection === 'projects' ? 'all' : activeSection))?.name || 'Projects'}
-      </motion.h3>
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {getFilteredProjects().map((project, index) => (
-          <motion.div
-            key={index}
-            className="bg-gray-700 rounded-lg shadow-md overflow-hidden"
-            initial={{ opacity: 0, y: 50 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: false }}
-            transition={{ duration: 0.5, delay: index * 0.1 }}
-            whileHover={{ scale: 1.03, boxShadow: '0 10px 20px rgba(0,0,0,0.3)' }}
+      <div className="max-w-6xl mx-auto">
+        {/* Header + Apple Segmented Control */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div>
+            <p
+              className="text-xs sm:text-sm font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--apple-blue)' }}
+            >
+              Complete Archive
+            </p>
+            <h2
+              id="projects-heading"
+              className="mt-2 text-3xl sm:text-5xl font-bold apple-display"
+              style={{ color: 'var(--label-primary)' }}
+            >
+              All Projects.
+            </h2>
+          </div>
+
+          {/* Apple Segmented Control (HIG segmented-controls.md) */}
+          <div
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="inline-flex flex-wrap p-1 rounded-full self-start md:self-auto"
+            style={{
+              backgroundColor: 'var(--bg-tertiary)',
+              border: '1px solid var(--separator)',
+            }}
           >
-            {renderMedia(project.media, index)}
-            <div className="p-6">
-              <h4 className="text-xl font-semibold text-white">{project.title}</h4>
-              <p className="mt-2 text-gray-300">{project.description}</p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {project.tech.map((tech, i) => (
-                  <span
-                    key={i}
-                    className="inline-block bg-gray-600 rounded-full px-3 py-1 text-sm text-gray-200"
+            {PROJECT_CATEGORIES.map((cat) => {
+              const isSelected = selectedCategory === cat.id;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => setSelectedCategory(cat.id)}
+                  className="relative px-4 py-2 text-xs sm:text-[13px] font-medium rounded-full transition-colors cursor-pointer"
+                  style={{
+                    color: isSelected
+                      ? 'var(--label-primary)'
+                      : 'var(--label-secondary)',
+                  }}
+                >
+                  {isSelected && (
+                    <motion.span
+                      layoutId={prefersReducedMotion ? undefined : 'active-segment'}
+                      className="absolute inset-0 rounded-full"
+                      style={{
+                        backgroundColor: 'var(--bg-elevated)',
+                        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
+                      }}
+                      transition={{
+                        type: 'spring',
+                        stiffness: 420,
+                        damping: 34,
+                      }}
+                    />
+                  )}
+                  <span className="relative z-10">{cat.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Project Grid — Opaque Elevated Content Surfaces */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {filteredProjects.map((project) => {
+            const cover = project.media[0];
+            return (
+              <article
+                key={project.id}
+                className="apple-card-elevated rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-0.5"
+              >
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectProject(project)}
+                    aria-label={`Open details for ${project.title}`}
+                    className="relative w-full aspect-[16/10] block overflow-hidden cursor-pointer group"
+                    style={{ backgroundColor: 'var(--bg-tertiary)' }}
                   >
-                    {tech}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-4 flex space-x-4">
-                {project.github && (
-                  <a
-                    href={project.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gray-300 hover:text-blue-500"
+                    {cover?.type === 'omnidrive-preview' ? (
+                      <OmniDrivePreview compact />
+                    ) : cover?.type === 'video' ? (
+                      <video
+                        src={cover.src}
+                        className="w-full h-full object-cover"
+                        muted
+                        autoPlay
+                        loop
+                        playsInline
+                      />
+                    ) : (
+                      <img
+                        src={cover?.src}
+                        alt={cover?.alt || project.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      />
+                    )}
+
+                    {project.featured && (
+                      <span
+                        className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold liquid-glass-clear"
+                      >
+                        Featured
+                      </span>
+                    )}
+                  </button>
+
+                  <div className="p-6">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span
+                        className="font-medium truncate"
+                        style={{ color: 'var(--label-tertiary)' }}
+                      >
+                        {project.eyebrow}
+                      </span>
+                      <span
+                        className="apple-mono shrink-0"
+                        style={{ color: 'var(--label-tertiary)' }}
+                      >
+                        {project.year}
+                      </span>
+                    </div>
+
+                    <h3
+                      className="mt-1.5 text-xl font-bold apple-headline"
+                      style={{ color: 'var(--label-primary)' }}
+                    >
+                      {project.title}
+                    </h3>
+
+                    <p
+                      className="mt-2 text-[14px] leading-relaxed line-clamp-3"
+                      style={{ color: 'var(--label-secondary)' }}
+                    >
+                      {project.summary}
+                    </p>
+
+                    <div className="mt-4 flex flex-wrap gap-1.5">
+                      {project.tech.slice(0, 4).map((t) => (
+                        <span
+                          key={t}
+                          className="px-2.5 py-1 rounded-full text-[11px] font-medium"
+                          style={{
+                            backgroundColor: 'var(--bg-secondary)',
+                            color: 'var(--label-secondary)',
+                          }}
+                        >
+                          {t}
+                        </span>
+                      ))}
+                      {project.tech.length > 4 && (
+                        <span
+                          className="px-2 py-1 text-[11px] font-medium"
+                          style={{ color: 'var(--label-tertiary)' }}
+                        >
+                          +{project.tech.length - 4}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Card Footer Actions */}
+                <div
+                  className="px-6 py-4 flex items-center justify-between"
+                  style={{ borderTop: '1px solid var(--separator)' }}
+                >
+                  <button
+                    type="button"
+                    onClick={() => onSelectProject(project)}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium cursor-pointer hover:underline"
+                    style={{ color: 'var(--apple-blue)' }}
                   >
-                    <FaGithub size={24} />
-                  </a>
-                )}
-                {project.live && (
-                  <a
-                    href={project.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-gray-300 hover:text-blue-500"
-                  >
-                    <FaExternalLinkAlt size={24} />
-                  </a>
-                )}
-              </div>
-            </div>
-          </motion.div>
-        ))}
+                    Details
+                    <FaArrowRight size={11} />
+                  </button>
+
+                  <div className="flex items-center gap-1">
+                    {project.github && (
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${project.title} GitHub repository`}
+                        className="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:opacity-75"
+                        style={{ color: 'var(--label-secondary)' }}
+                      >
+                        <FaGithub size={17} />
+                      </a>
+                    )}
+                    {project.live && (
+                      <a
+                        href={project.live}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${project.title} live link`}
+                        className="w-9 h-9 rounded-full flex items-center justify-center transition-colors hover:opacity-75"
+                        style={{ color: 'var(--label-secondary)' }}
+                      >
+                        <FaExternalLinkAlt size={14} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
-    </motion.div>
+    </section>
   );
 }
 

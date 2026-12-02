@@ -1,103 +1,137 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { FaBars, FaTimes } from 'react-icons/fa';
 
+const NAV_ITEMS = [
+  { id: 'featured', label: 'Featured', href: '#featured' },
+  { id: 'projects', label: 'Projects', href: '#projects' },
+  { id: 'about', label: 'About', href: '#about' },
+  { id: 'contact', label: 'Contact', href: '#contact' },
+];
+
 function Nav({ activeSection, setActiveSection }) {
-  const [isOpen, setIsOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
-  const sections = [
-    { id: 'home', name: 'Home', href: '#home' },
-    { id: 'projects', name: 'Projects', href: '#projects', section: 'all' },
-    { id: 'about', name: 'About', href: '#about', section: 'all' },
-    { id: 'contact', name: 'Contact', href: '#contact', section: 'all' },
-  ];
+  useEffect(() => {
+    const ids = ['home', 'featured', 'projects', 'about', 'contact'];
+    const elements = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    if (!elements.length) return;
 
-  const navVariants = {
-    hidden: { opacity: 0, y: -50 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.5 } },
-  };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.35, 0.6] }
+    );
 
-  const mobileMenuVariants = {
-    closed: { opacity: 0, x: '100%' },
-    open: { opacity: 1, x: 0, transition: { duration: 0.3 } },
-  };
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [setActiveSection]);
 
-  const handleSectionClick = (sectionId, sectionValue, href) => {
-    setActiveSection(sectionValue || sectionId);
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.scrollBy(0, -80);
+  const handleNavClick = (e, id, href) => {
+    e.preventDefault();
+    setActiveSection(id);
+    setMenuOpen(false);
+    const el = document.querySelector(href);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
-    setIsOpen(false);
   };
 
   return (
-    <motion.nav
-      className="bg-gray-800 fixed w-full z-10 shadow-md"
-      initial="hidden"
-      animate="visible"
-      variants={navVariants}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          <div className="flex items-center">
-            <Link
-              to="/"
-              onClick={() => setActiveSection('home')}
-              className="text-2xl font-bold text-white hover:text-gray-300"
-            >
-              Portfolio
-            </Link>
-          </div>
-          <div className="hidden md:flex items-center space-x-4">
-            {sections.map((section) => (
-              <a
-                key={section.id}
-                href={section.href}
-                onClick={() => handleSectionClick(section.id, section.section, section.href)}
-                className={`px-3 py-2 rounded-md text-sm font-medium ${
-                  activeSection === section.id
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-300 hover:bg-gray-700 hover:text-white'
-                }`}
-              >
-                {section.name}
-              </a>
-            ))}
-          </div>
-          <div className="md:hidden flex items-center">
-            <button onClick={() => setIsOpen(!isOpen)} className="text-white">
-              {isOpen ? <FaTimes size={24} /> : <FaBars size={24} />}
-            </button>
-          </div>
-        </div>
-      </div>
-      <motion.div
-        className="md:hidden bg-gray-800"
-        initial="closed"
-        animate={isOpen ? 'open' : 'closed'}
-        variants={mobileMenuVariants}
+    <header className="fixed top-3.5 inset-x-0 z-40 px-4 sm:px-6 pointer-events-none">
+      <nav
+        aria-label="Primary navigation"
+        className="max-w-5xl mx-auto liquid-glass rounded-full px-4 sm:px-5 h-13 flex items-center justify-between pointer-events-auto"
       >
-        <div className="px-2 pt-2 pb-3 space-y-1">
-          {sections.map((section) => (
-            <a
-              key={section.id}
-              href={section.href}
-              onClick={() => handleSectionClick(section.id, section.section, section.href)}
-              className={`block px-3 py-2 rounded-md text-base font-medium ${
-                activeSection === section.id
-                  ? 'bg-blue-600 text-white'
-                  : 'text-gray-300 hover:bg-gray-700 hover:text-white'
-              }`}
-            >
-              {section.name}
-            </a>
-          ))}
+        <a
+          href="#home"
+          onClick={(e) => handleNavClick(e, 'home', '#home')}
+          className="text-[15px] font-semibold tracking-tight px-2 py-1 rounded-full transition-opacity hover:opacity-75"
+          style={{ color: 'var(--label-primary)' }}
+        >
+          Sakibul Patwary
+        </a>
+
+        {/* Desktop Links — monochrome on Liquid Glass per HIG color.md */}
+        <div className="hidden md:flex items-center gap-1">
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeSection === item.id;
+            return (
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={(e) => handleNavClick(e, item.id, item.href)}
+                aria-current={isActive ? 'page' : undefined}
+                className="px-3.5 py-1.5 rounded-full text-[13px] font-medium transition-colors"
+                style={{
+                  backgroundColor: isActive ? 'var(--bg-tertiary)' : 'transparent',
+                  color: isActive ? 'var(--label-primary)' : 'var(--label-secondary)',
+                }}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </div>
-      </motion.div>
-    </motion.nav>
+
+        {/* Single Prominent CTA on desktop */}
+        <div className="hidden md:flex items-center">
+          <a
+            href="#contact"
+            onClick={(e) => handleNavClick(e, 'contact', '#contact')}
+            className="apple-btn-primary px-4 py-1.5 text-[13px]"
+          >
+            Get in Touch
+          </a>
+        </div>
+
+        {/* Mobile Menu Toggle — 44x44px hit target per HIG accessibility.md */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-expanded={menuOpen}
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          className="md:hidden w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full"
+          style={{ color: 'var(--label-primary)' }}
+        >
+          {menuOpen ? <FaTimes size={18} /> : <FaBars size={18} />}
+        </button>
+      </nav>
+
+      {/* Mobile Dropdown Sheet */}
+      {menuOpen && (
+        <div
+          className="md:hidden max-w-5xl mx-auto mt-2 liquid-glass rounded-3xl p-3 pointer-events-auto"
+          role="dialog"
+          aria-label="Mobile navigation"
+        >
+          <div className="flex flex-col gap-1">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item.id, item.href)}
+                  className="px-4 py-3 rounded-2xl text-[15px] font-medium transition-colors"
+                  style={{
+                    backgroundColor: isActive ? 'var(--bg-tertiary)' : 'transparent',
+                    color: isActive ? 'var(--label-primary)' : 'var(--label-secondary)',
+                  }}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </header>
   );
 }
 
